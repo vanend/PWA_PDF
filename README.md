@@ -1,29 +1,17 @@
-# PDF Studio Pro
+# PDF Studio Pro (PWA)
 
-A lightweight, client-side **Progressive Web App (PWA)** for viewing, annotating, managing PDF pages, and exporting edited PDFs or high-resolution PNG images directly in the browser.
+Aplikasi web Progressive Web App (PWA) untuk membaca PDF, menambahkan anotasi, mengatur halaman, mengekspor PDF baru, dan mengonversi halaman PDF menjadi gambar PNG HD—baik per halaman maupun gabungan (**1 Hal**, **2 Hal**, **4 Hal**, **6 Hal**) dengan tata letak **Grid** atau **Memanjang ke Bawah (1 Kolom)**.
 
-## Key Features
+## Struktur Berkas untuk GitHub
+- `index.html` — Antarmuka utama aplikasi dan modal ekspor PNG/PWA
+- `style.css` — Gaya tampilan dan animasi antarmuka
+- `app.js` — Logika PDF.js, anotasi, pengaturan halaman, ekspor PDF (`pdf-lib`), dan penggabungan PNG HD (`JSZip`)
+- `manifest.json` — Konfigurasi instalasi PWA dan ikon
+- `sw.js` — *Service worker* untuk *caching* aset aplikasi secara *offline*
+- `icons/` — Ikon aplikasi (`icon.svg`, `icon-192x192.png`, `icon-512x512.png`)
 
-- **PDF Viewing & Navigation:** Open local PDF files, browse page thumbnails, switch between single-page and continuous scroll modes, and use pinch-to-zoom or toolbar zoom controls.
-- **Annotations & Editing:** Add freehand ink drawings, highlights, rectangles, circles, text labels, and images/signatures, with undo, selection, moving, and deletion support.
-- **Page Management:** Rotate pages clockwise (90° CW) or counter-clockwise (90° CCW), delete unwanted pages, and toggle full-screen reading mode.
-- **Export Options:** Save modified documents as a new `.pdf` file or render pages into high-resolution `.png` images (single page or batch `.zip`).
-- **PWA & Offline Support:** Installable on desktop and mobile browsers via HTTPS/localhost with service worker caching support.
-
-## Project Structure
-
-- `index.html` — Application layout, toolbars, modals, and UI structure
-- `style.css` — Custom styling, drawer animations, and responsive layout rules
-- `app.js` — PDF rendering, annotation canvas logic, page manipulation, and export handlers
-- `manifest.json` — PWA metadata and installation configuration
-- `sw.js` — Service worker for offline caching and asset support
-
-## Running & Deploying
-
-1. Serve the project files over `http://localhost` or `https://` (for example, via GitHub Pages, Vercel, Netlify, or a local static server).
-2. Open the app in a modern browser such as Chrome, Edge, or Safari.
-3. Click **Install App** (or use your browser's **Add to Home Screen** option) to install it as a standalone PWA.
-
-## License
-
-This project is available under the **MIT License**.
+## Cara Unggah ke GitHub & Aktifkan GitHub Pages
+1. Buat repositori baru di GitHub (misalnya `pdf-studio-pro`).
+2. Ekstrak berkas ZIP paket lengkap ini, lalu unggah seluruh isi folder ke *branch* `main` repositori Anda.
+3. Buka **Settings → Pages**, pilih **Deploy from a branch**, arahkan ke *branch* `main` dan folder `/ (root)`, lalu simpan.
+4. Akses URL GitHub Pages Anda melalui *browser* desktop atau ponsel dan gunakan opsi **Install / Add to Home Screen**.

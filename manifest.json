@@ -1,7 +1,7 @@
 {
   "name": "PDF Studio Pro - Pembaca & Pengedit PDF",
   "short_name": "PDF Studio",
-  "description": "Aplikasi pembaca, pengedit anotasi PDF, dan konverter PNG HD offline.",
+  "description": "Aplikasi web PWA untuk membaca, mengedit anotasi, mengatur halaman PDF, dan mengekspor PDF atau PNG HD secara offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

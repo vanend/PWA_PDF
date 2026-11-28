@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdf-studio-pro-v2';
+const CACHE_NAME = 'pdf-studio-pro-v7';
 
 const APP_SHELL = [
   './',

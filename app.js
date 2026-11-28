@@ -10,6 +10,285 @@ if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || win
   });
 }
 
+
+// =========================================================================
+// DUKUNGAN BAHASA OTOMATIS (IKUTI DEVICE) & MANUAL (I18N)
+// =========================================================================
+const I18N = {
+  id: {
+    lang: 'id',
+    appTitle: 'PDF Studio Pro - Pembaca, Pengedit & Konverter PDF',
+    readyToUse: 'Siap digunakan',
+    exportPngHd: 'PNG HD',
+    openPdf: 'Buka PDF',
+    savePdf: 'Simpan PDF',
+    savingBtn: 'Menyimpan...',
+    pdfSettings: 'Pengaturan PDF',
+    fullscreenMode: 'Mode Full Screen',
+    distractionFree: 'Bebas Gangguan',
+    exitFullscreen: 'Keluar Layar Penuh',
+    languageLabel: 'Bahasa Aplikasi',
+    langAuto: 'Otomatis',
+    uploadPdfTitle: 'Unggah Dokumen PDF',
+    choosePdfBtn: 'Pilih File PDF',
+    exportPngModalTitle: 'Export PDF ke PNG HD',
+    currentPagePng: 'Halaman Saat Ini (.PNG)',
+    allPagesZip: 'Semua Halaman (.ZIP)',
+    toggleSidebarTitle: 'Panel Thumbnail Halaman',
+    installAppTitle: 'Pasang PDF Studio Pro ke Perangkat',
+    installAppBtn: 'Install App',
+    exportPngTitle: 'Konversi PDF ke Gambar PNG Kualitas Tinggi',
+    toolSelect: 'Pilih',
+    toolSelectTitle: 'Mode Pilih, Geser Anotasi & Geser Halaman',
+    toolText: 'Teks',
+    toolTextTitle: 'Tambah Teks',
+    toolDraw: 'Pena',
+    toolDrawTitle: 'Pena Gambar Bebas',
+    toolHighlight: 'Stabilo',
+    toolHighlightTitle: 'Stabilo / Sorotan',
+    toolRect: 'Kotak',
+    toolRectTitle: 'Kotak / Persegi',
+    toolCircle: 'Lingkaran',
+    toolCircleTitle: 'Lingkaran',
+    toolImage: 'Gambar',
+    toolImageTitle: 'Sisipkan Gambar / Tanda Tangan',
+    undoTitle: 'Urungkan (Undo)',
+    deleteBtn: 'Hapus',
+    fullscreenSection: 'Tampilan Layar Penuh',
+    layoutSection: 'Tata Letak Halaman',
+    singlePage: 'Satu Halaman',
+    continuousScroll: 'Gulir Semua',
+    screenSharpness: 'Ketajaman Layar',
+    managePages: 'Kelola Halaman',
+    rotateCw: 'Putar 90° Kanan',
+    rotateCcw: 'Putar 90° Kiri',
+    deleteThisPage: 'Hapus Halaman Ini',
+    colorLabel: 'Warna:',
+    thicknessLabel: 'Ketebalan:',
+    fontSizeLabel: 'Ukuran Font:',
+    pagesSidebarHeader: 'HALAMAN',
+    emptyStateDesc: 'Seret dan lepas file PDF ke area ini, atau ketuk tombol di bawah untuk mulai membaca, mengedit, menyimpan PDF, atau mengonversi ke PNG HD.',
+    emptyStateHint: 'Gunakan cubitan 2 jari di layar untuk zoom, atau geser panel alat di atas.',
+    floatingTextPlaceholder: 'Ketik teks lalu tekan Enter...',
+    cancelBtn: 'Batal',
+    addTextBtn: 'Tambah Teks',
+    pngModalDesc: 'Dokumen dirender ulang langsung dari vektor PDF asli pada resolusi tinggi beserta seluruh coretan dan teks anotasi agar tajam sempurna tanpa pecah.',
+    chooseResolution: 'Pilih Resolusi Ketajaman:',
+    drawerOpenHint: 'Geser ke atas untuk tutup alat',
+    drawerClosedHint: 'Geser ke bawah untuk buka alat',
+    pageLabel: 'Halaman',
+    oneFullPage: '1 halaman penuh',
+    nPagesOnePng: '{n} halaman jadi 1 PNG',
+    startFromThisPng: 'Mulai Hal Ini ({n}→1 PNG)',
+    allPagesZipCount: 'Semua ({n}→1 .ZIP)',
+    qualityStandard: 'Standar (1.5x)',
+    qualityHigh: 'Tinggi (2x)',
+    qualityUltra: 'Ultra HD (3x)',
+    langChangedToast: 'Bahasa aplikasi diperbarui ke Bahasa Indonesia.',
+    pwaInstalled: 'PDF Studio Pro berhasil dipasang ke perangkat!',
+    invalidPdf: 'Harap pilih file berformat PDF yang valid.',
+    loadingPdf: 'Memuat dokumen PDF...',
+    pdfLoaded: 'PDF berhasil dimuat!',
+    pdfLoadError: 'Gagal membuka PDF. Pastikan file tidak rusak atau terkunci password.',
+    pngDownloaded: 'Gambar PNG HD berhasil diunduh!',
+    pngFailed: 'Gagal merender PNG HD.',
+    zipPackaging: 'Mengemas file ZIP...',
+    pdfSaving: 'Menyusun dokumen PDF baru...',
+    pdfSaved: 'File PDF berhasil disimpan dan diunduh!',
+    pdfSaveError: 'Terjadi kesalahan saat menyimpan PDF.'
+  },
+  en: {
+    lang: 'en',
+    appTitle: 'PDF Studio Pro - PDF Reader, Editor & Converter',
+    readyToUse: 'Ready to use',
+    exportPngHd: 'PNG HD',
+    openPdf: 'Open PDF',
+    savePdf: 'Save PDF',
+    savingBtn: 'Saving...',
+    pdfSettings: 'PDF Settings',
+    fullscreenMode: 'Full Screen Mode',
+    distractionFree: 'Distraction Free',
+    exitFullscreen: 'Exit Full Screen',
+    languageLabel: 'App Language',
+    langAuto: 'Auto',
+    uploadPdfTitle: 'Upload PDF Document',
+    choosePdfBtn: 'Choose PDF File',
+    exportPngModalTitle: 'Export PDF to HD PNG',
+    currentPagePng: 'Current Page (.PNG)',
+    allPagesZip: 'All Pages (.ZIP)',
+    toggleSidebarTitle: 'Page Thumbnail Panel',
+    installAppTitle: 'Install PDF Studio Pro on Device',
+    installAppBtn: 'Install App',
+    exportPngTitle: 'Convert PDF to High-Resolution PNG Images',
+    toolSelect: 'Select',
+    toolSelectTitle: 'Select Mode, Move Annotations & Pan Page',
+    toolText: 'Text',
+    toolTextTitle: 'Add Text',
+    toolDraw: 'Pen',
+    toolDrawTitle: 'Freehand Pen',
+    toolHighlight: 'Highlight',
+    toolHighlightTitle: 'Highlighter',
+    toolRect: 'Rectangle',
+    toolRectTitle: 'Rectangle',
+    toolCircle: 'Circle',
+    toolCircleTitle: 'Circle',
+    toolImage: 'Image',
+    toolImageTitle: 'Insert Image / Signature',
+    undoTitle: 'Undo',
+    deleteBtn: 'Delete',
+    fullscreenSection: 'Full Screen Display',
+    layoutSection: 'Page Layout',
+    singlePage: 'Single Page',
+    continuousScroll: 'Continuous Scroll',
+    screenSharpness: 'Screen Sharpness',
+    managePages: 'Manage Pages',
+    rotateCw: 'Rotate 90° Clockwise',
+    rotateCcw: 'Rotate 90° Counter-Clockwise',
+    deleteThisPage: 'Delete This Page',
+    colorLabel: 'Color:',
+    thicknessLabel: 'Thickness:',
+    fontSizeLabel: 'Font Size:',
+    pagesSidebarHeader: 'PAGES',
+    emptyStateDesc: 'Drag and drop a PDF file here, or tap the button below to start reading, editing, saving PDFs, or converting to HD PNG.',
+    emptyStateHint: 'Pinch with two fingers to zoom, or swipe the tool panel above.',
+    floatingTextPlaceholder: 'Type text and press Enter...',
+    cancelBtn: 'Cancel',
+    addTextBtn: 'Add Text',
+    pngModalDesc: 'Re-rendered directly from the original PDF vector at high resolution along with all strokes and text annotations for crisp, lossless output.',
+    chooseResolution: 'Choose Sharpness Resolution:',
+    drawerOpenHint: 'Swipe up to collapse tools',
+    drawerClosedHint: 'Swipe down to expand tools',
+    pageLabel: 'Page',
+    oneFullPage: '1 full page',
+    nPagesOnePng: '{n} pages into 1 PNG',
+    startFromThisPng: 'From This Page ({n}→1 PNG)',
+    allPagesZipCount: 'All Pages ({n}→1 .ZIP)',
+    qualityStandard: 'Standard (1.5x)',
+    qualityHigh: 'High (2x)',
+    qualityUltra: 'Ultra HD (3x)',
+    langChangedToast: 'App language switched to English.',
+    pwaInstalled: 'PDF Studio Pro installed on your device!',
+    invalidPdf: 'Please select a valid PDF file.',
+    loadingPdf: 'Loading PDF document...',
+    pdfLoaded: 'PDF loaded successfully!',
+    pdfLoadError: 'Failed to open PDF. Make sure the file is not corrupted or password-protected.',
+    pngDownloaded: 'HD PNG image downloaded!',
+    pngFailed: 'Failed to render HD PNG.',
+    zipPackaging: 'Packaging ZIP file...',
+    pdfSaving: 'Building new PDF document...',
+    pdfSaved: 'PDF file saved and downloaded!',
+    pdfSaveError: 'An error occurred while saving the PDF.'
+  }
+};
+
+const LANG_STORAGE_KEY = 'pdf_studio_pro_lang';
+
+function detectDeviceLanguage() {
+  const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language || 'id'];
+
+  for (const rawLang of candidates) {
+    const code = String(rawLang).toLowerCase();
+    if (code.startsWith('id')) return 'id';
+    if (code.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+
+function getActiveLanguage() {
+  const saved = localStorage.getItem(LANG_STORAGE_KEY) || 'auto';
+  return saved === 'auto' ? detectDeviceLanguage() : saved;
+}
+
+function t(key, vars = {}) {
+  const lang = getActiveLanguage();
+  let str = (I18N[lang] && I18N[lang][key]) || I18N.id[key] || key;
+  Object.keys(vars).forEach((k) => {
+    str = str.replace(new RegExp(`\{${k}\}`, 'g'), String(vars[k]));
+  });
+  return str;
+}
+
+function applyTranslations(notifyChange = false) {
+  const activeLang = getActiveLanguage();
+  document.documentElement.lang = I18N[activeLang]?.lang || activeLang;
+  document.title = t('appTitle');
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (key && I18N[activeLang]?.[key] !== undefined) {
+      el.textContent = I18N[activeLang][key];
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (key && I18N[activeLang]?.[key] !== undefined) {
+      el.setAttribute('title', I18N[activeLang][key]);
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key && I18N[activeLang]?.[key] !== undefined) {
+      el.setAttribute('placeholder', I18N[activeLang][key]);
+    }
+  });
+
+  const selectEl = document.getElementById('lang-select');
+  if (selectEl) {
+    selectEl.value = localStorage.getItem(LANG_STORAGE_KEY) || 'auto';
+  }
+
+  // Update dynamic labels if DOM elements exist
+  const handleLabel = document.getElementById('drawer-handle-label');
+  if (handleLabel && typeof state !== 'undefined') {
+    handleLabel.textContent = state.isDrawerOpen ? t('drawerOpenHint') : t('drawerClosedHint');
+  }
+
+  const sizeLabelEl = document.getElementById('size-label');
+  if (sizeLabelEl && typeof state !== 'undefined') {
+    sizeLabelEl.textContent = state.activeTool === 'text' ? t('fontSizeLabel') : t('thicknessLabel');
+  }
+
+  const qualityBadgeEl = document.getElementById('render-quality-badge');
+  if (qualityBadgeEl && typeof state !== 'undefined') {
+    if (state.renderDpiMultiplier === 1.5) qualityBadgeEl.textContent = t('qualityStandard');
+    else if (state.renderDpiMultiplier === 3) qualityBadgeEl.textContent = t('qualityUltra');
+    else qualityBadgeEl.textContent = t('qualityHigh');
+  }
+
+  document.querySelectorAll('.thumb-item span').forEach((spanEl, idx) => {
+    spanEl.textContent = `${t('pageLabel')} ${idx + 1}`;
+  });
+
+  if (typeof updatePngNupUI === 'function') {
+    updatePngNupUI();
+  }
+
+  if (notifyChange && typeof showToast === 'function') {
+    showToast(t('langChangedToast'), 'info');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations(false);
+  const selectEl = document.getElementById('lang-select');
+  if (selectEl) {
+    selectEl.addEventListener('change', (e) => {
+      localStorage.setItem(LANG_STORAGE_KEY, e.target.value);
+      applyTranslations(true);
+    });
+  }
+});
+
+window.addEventListener('languagechange', () => {
+  if ((localStorage.getItem(LANG_STORAGE_KEY) || 'auto') === 'auto') {
+    applyTranslations(false);
+  }
+});
+
 // =========================================================================
 // LOGIKA UTAMA PEMBACA & PENGEDIT PDF
 // =========================================================================
@@ -161,7 +440,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('appinstalled', () => {
   state.deferredInstallPrompt = null;
   els.pwaInstallBtn.classList.add('hidden');
-  showToast('PDF Studio Pro berhasil dipasang ke perangkat!', 'success');
+  showToast(t('pwaInstalled'), 'success');
 });
 
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -254,13 +533,13 @@ function setDrawerState(open) {
   state.isDrawerOpen = open;
   if (open) {
     els.toolDrawer.classList.remove('drawer-closed');
-    els.drawerHandleLabel.textContent = 'Geser ke atas untuk tutup alat';
+    els.drawerHandleLabel.textContent = t('drawerOpenHint');
     els.drawerHandleIcon.style.transform = 'rotate(0deg)';
   } else {
     els.toolDrawer.classList.add('drawer-closed');
     els.settingsDropdownMenu.classList.add('hidden');
     hideFloatingText();
-    els.drawerHandleLabel.textContent = 'Geser ke bawah untuk buka alat';
+    els.drawerHandleLabel.textContent = t('drawerClosedHint');
     els.drawerHandleIcon.style.transform = 'rotate(180deg)';
   }
 }
@@ -403,7 +682,7 @@ els.dpiBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     const dpi = parseFloat(btn.dataset.dpi);
     state.renderDpiMultiplier = dpi;
-    const labels = { '1.5': 'Standar (1.5x)', '2': 'Tinggi (2x)', '3': 'Ultra HD (3x)' };
+    const labels = { '1.5': t('qualityStandard'), '2': t('qualityHigh'), '3': t('qualityUltra') };
     els.renderQualityBadge.textContent = labels[btn.dataset.dpi] || `${dpi}x`;
 
     els.dpiBtns.forEach(b => {
@@ -428,12 +707,12 @@ els.toggleSidebarBtn.addEventListener('click', () => {
 // =========================================================================
 async function loadPDFFile(file) {
   if (!file || file.type !== 'application/pdf') {
-    showToast('Harap pilih file berformat PDF yang valid.', 'error');
+    showToast(t('invalidPdf'), 'error');
     return;
   }
 
   try {
-    showToast('Memuat dokumen PDF...', 'info');
+    showToast(t('loadingPdf'), 'info');
     const arrayBuffer = await file.arrayBuffer();
     state.pdfBytes = arrayBuffer.slice(0);
     state.fileName = file.name;
@@ -473,10 +752,10 @@ async function loadPDFFile(file) {
     setDrawerState(true);
     await renderThumbnails();
     await renderWorkspacePages();
-    showToast('PDF berhasil dimuat!', 'success');
+    showToast(t('pdfLoaded'), 'success');
   } catch (err) {
     console.error(err);
-    showToast('Gagal membuka PDF. Pastikan file tidak rusak atau terkunci password.', 'error');
+    showToast(t('pdfLoadError'), 'error');
   }
 }
 
@@ -505,7 +784,7 @@ async function renderThumbnails() {
 
     const label = document.createElement('span');
     label.className = 'text-[11px] font-medium text-slate-300';
-    label.textContent = `Halaman ${i + 1}`;
+    label.textContent = `${t('pageLabel')} ${i + 1}`;
 
     itemDiv.appendChild(canvas);
     itemDiv.appendChild(label);
@@ -1146,13 +1425,13 @@ function setActiveTool(toolName) {
   document.querySelectorAll('.ann-canvas').forEach(updateCanvasCursor);
 
   if (toolName === 'text') {
-    els.sizeLabel.textContent = 'Ukuran Font:';
+    els.sizeLabel.textContent = t('fontSizeLabel');
     els.sizeSlider.min = 10;
     els.sizeSlider.max = 64;
     els.sizeSlider.value = state.fontSize;
     els.sizeValue.textContent = `${state.fontSize}px`;
   } else {
-    els.sizeLabel.textContent = 'Ketebalan:';
+    els.sizeLabel.textContent = t('thicknessLabel');
     els.sizeSlider.min = 1;
     els.sizeSlider.max = 20;
     els.sizeSlider.value = state.strokeWidth;
@@ -1322,31 +1601,234 @@ els.workspace.addEventListener('drop', (e) => {
 // =========================================================================
 // EKSPOR PDF KE PNG KUALITAS TINGGI (ULTRA-SHARP)
 // =========================================================================
+let selectedNupLayout = 'grid';
+
+const pngNupOptions = document.getElementById('png-nup-options');
+const pngCustomCountRow = document.getElementById('png-custom-count-row');
+const pngCustomPagesInput = document.getElementById('png-custom-pages-input');
+const pngNupHint = document.getElementById('png-nup-hint');
+const exportCurrentPngLabel = document.getElementById('export-current-png-label');
+const exportAllPngLabel = document.getElementById('export-all-png-label');
+
+function getSelectedPagesPerSheet() {
+  const checked = document.querySelector('input[name="png-pages-per-sheet"]:checked');
+  if (!checked) return 1;
+  if (checked.value === 'custom') {
+    const val = parseInt(pngCustomPagesInput?.value || '3', 10);
+    return Math.min(16, Math.max(2, isNaN(val) ? 3 : val));
+  }
+  return Math.max(1, parseInt(checked.value, 10) || 1);
+}
+
+function updatePngNupUI() {
+  const checked = document.querySelector('input[name="png-pages-per-sheet"]:checked');
+  const isCustom = checked && checked.value === 'custom';
+  const count = getSelectedPagesPerSheet();
+
+  if (count > 1) {
+    pngNupOptions?.classList.remove('hidden');
+    if (isCustom) {
+      pngCustomCountRow?.classList.remove('hidden');
+    } else {
+      pngCustomCountRow?.classList.add('hidden');
+    }
+    if (pngNupHint) pngNupHint.textContent = t('nPagesOnePng', { n: count });
+    if (exportCurrentPngLabel) exportCurrentPngLabel.textContent = t('startFromThisPng', { n: count });
+    if (exportAllPngLabel) exportAllPngLabel.textContent = t('allPagesZipCount', { n: count });
+  } else {
+    pngNupOptions?.classList.add('hidden');
+    pngCustomCountRow?.classList.add('hidden');
+    if (pngNupHint) pngNupHint.textContent = t('oneFullPage');
+    if (exportCurrentPngLabel) exportCurrentPngLabel.textContent = t('currentPagePng');
+    if (exportAllPngLabel) exportAllPngLabel.textContent = t('allPagesZip');
+  }
+}
+
+document.querySelectorAll('input[name="png-pages-per-sheet"]').forEach((radio) => {
+  radio.addEventListener('change', updatePngNupUI);
+});
+
+pngCustomPagesInput?.addEventListener('input', updatePngNupUI);
+
+document.querySelectorAll('.nup-layout-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nup-layout-btn').forEach((b) => {
+      b.classList.remove('active', 'bg-indigo-600', 'text-white');
+      b.classList.add('text-slate-400');
+    });
+    btn.classList.add('active', 'bg-indigo-600', 'text-white');
+    btn.classList.remove('text-slate-400');
+    selectedNupLayout = btn.dataset.nupLayout || 'grid';
+  });
+});
+
+function getSelectedPngPagesPerImage() {
+  const checked = document.querySelector('input[name="png-pages-per-img"]:checked');
+  const parsed = checked ? parseInt(checked.value, 10) : 1;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
+function getSelectedPngMergeLayout() {
+  const checked = document.querySelector('input[name="png-merge-layout"]:checked');
+  return checked && checked.value === 'vertical' ? 'vertical' : 'grid';
+}
+
+function updatePngExportWarning() {
+  const warnEl = document.getElementById('png-size-warning');
+  if (!warnEl) return;
+
+  const scaleVal = getSelectedPngScale();
+  const perImg = getSelectedPngPagesPerImage();
+  const layout = getSelectedPngMergeLayout();
+
+  const isHeavy =
+    (perImg >= 4 && scaleVal >= 3) ||
+    (perImg >= 6 && scaleVal >= 2) ||
+    (layout === 'vertical' && perImg >= 4 && scaleVal >= 2);
+
+  warnEl.classList.toggle('hidden', !isHeavy);
+}
+
+['png-scale', 'png-pages-per-img', 'png-merge-layout'].forEach((groupName) => {
+  document.querySelectorAll(`input[name="${groupName}"]`).forEach((input) => {
+    input.addEventListener('change', updatePngExportWarning);
+  });
+});
+
 els.openPngModalBtn.addEventListener('click', () => {
   els.pngProgressWrapper.classList.add('hidden');
+  els.pngProgressBar.style.width = '0%';
+  els.pngProgressPercent.textContent = '0%';
+  updatePngExportWarning();
   els.pngExportModal.classList.remove('hidden');
 });
 els.closePngModalBtn.addEventListener('click', () => els.pngExportModal.classList.add('hidden'));
 
-async function renderHighResPngBlob(pageIdx, highResScale) {
+async function renderSinglePageCanvas(pageIdx, highResScale) {
   const pageMeta = state.pages[pageIdx];
   const page = await state.pdfDoc.getPage(pageMeta.originalIndex + 1);
   const totalRotation = (page.rotate + pageMeta.rotation) % 360;
 
   const viewport = page.getViewport({ scale: highResScale, rotation: totalRotation });
-  const offscreenCanvas = document.createElement('canvas');
-  offscreenCanvas.width = Math.floor(viewport.width);
-  offscreenCanvas.height = Math.floor(viewport.height);
-  const ctx = offscreenCanvas.getContext('2d', { alpha: false });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.floor(viewport.width));
+  canvas.height = Math.max(1, Math.floor(viewport.height));
 
+  const ctx = canvas.getContext('2d', { alpha: false });
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   await page.render({ canvasContext: ctx, viewport }).promise;
   drawAnnotationsOnContext(ctx, pageMeta.originalIndex, highResScale, false, null);
 
-  return new Promise((resolve) => {
-    offscreenCanvas.toBlob((blob) => resolve(blob), 'image/png', 1.0);
+  return canvas;
+}
+
+async function renderHighResPngBlob(pageIdx, highResScale) {
+  const canvas = await renderSinglePageCanvas(pageIdx, highResScale);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Gagal menghasilkan blob PNG (ukuran kanvas mungkin terlalu besar).'));
+        return;
+      }
+      resolve(blob);
+    }, 'image/png', 1.0);
+  });
+}
+
+function getGridDimensions(count, layout) {
+  if (count <= 1) return { cols: 1, rows: 1 };
+  if (layout === 'vertical') return { cols: 1, rows: count };
+
+  if (count === 2) return { cols: 2, rows: 1 };
+  if (count === 4) return { cols: 2, rows: 2 };
+  if (count === 6) return { cols: 3, rows: 2 };
+
+  const cols = Math.ceil(Math.sqrt(count));
+  const rows = Math.ceil(count / cols);
+  return { cols, rows };
+}
+
+async function renderMergedPngBlob(pageIndices, highResScale, layout = 'grid') {
+  if (!Array.isArray(pageIndices) || pageIndices.length === 0) {
+    throw new Error('Tidak ada halaman yang dipilih untuk diekspor.');
+  }
+
+  const validIndices = pageIndices.filter((idx) => idx >= 0 && idx < state.pages.length);
+  if (validIndices.length === 0) {
+    throw new Error('Indeks halaman tidak valid.');
+  }
+
+  if (validIndices.length === 1) {
+    return renderHighResPngBlob(validIndices[0], highResScale);
+  }
+
+  const pageCanvases = [];
+  for (const idx of validIndices) {
+    pageCanvases.push(await renderSinglePageCanvas(idx, highResScale));
+  }
+
+  const { cols, rows } = getGridDimensions(pageCanvases.length, layout);
+  const gap = Math.round(16 * highResScale);
+  const outerPad = Math.round(20 * highResScale);
+
+  const colWidths = Array(cols).fill(0);
+  const rowHeights = Array(rows).fill(0);
+
+  pageCanvases.forEach((c, i) => {
+    const r = Math.floor(i / cols);
+    const col = i % cols;
+    if (c.width > colWidths[col]) colWidths[col] = c.width;
+    if (c.height > rowHeights[r]) rowHeights[r] = c.height;
+  });
+
+  const totalWidth =
+    outerPad * 2 +
+    colWidths.reduce((sum, w) => sum + w, 0) +
+    gap * Math.max(0, cols - 1);
+
+  const totalHeight =
+    outerPad * 2 +
+    rowHeights.reduce((sum, h) => sum + h, 0) +
+    gap * Math.max(0, rows - 1);
+
+  const mergedCanvas = document.createElement('canvas');
+  mergedCanvas.width = Math.max(1, totalWidth);
+  mergedCanvas.height = Math.max(1, totalHeight);
+
+  const ctx = mergedCanvas.getContext('2d', { alpha: false });
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, mergedCanvas.width, mergedCanvas.height);
+
+  pageCanvases.forEach((c, i) => {
+    const r = Math.floor(i / cols);
+    const col = i % cols;
+
+    const cellX =
+      outerPad +
+      colWidths.slice(0, col).reduce((sum, w) => sum + w, 0) +
+      gap * col;
+
+    const cellY =
+      outerPad +
+      rowHeights.slice(0, r).reduce((sum, h) => sum + h, 0) +
+      gap * r;
+
+    const drawX = cellX + Math.floor((colWidths[col] - c.width) / 2);
+    const drawY = cellY + Math.floor((rowHeights[r] - c.height) / 2);
+
+    ctx.drawImage(c, drawX, drawY);
+  });
+
+  return new Promise((resolve, reject) => {
+    mergedCanvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Gagal menggabungkan kanvas PNG (ukuran terlalu besar).'));
+        return;
+      }
+      resolve(blob);
+    }, 'image/png', 1.0);
   });
 }
 
@@ -1358,35 +1840,51 @@ function getSelectedPngScale() {
 els.exportCurrentPngBtn.addEventListener('click', async () => {
   if (!state.pdfDoc || state.pages.length === 0) return;
   const scaleVal = getSelectedPngScale();
+  const perImg = getSelectedPngPagesPerImage();
+  const layout = getSelectedPngMergeLayout();
 
   try {
     els.exportCurrentPngBtn.disabled = true;
     els.exportAllPngZipBtn.disabled = true;
     els.pngProgressWrapper.classList.remove('hidden');
-    els.pngProgressText.textContent = `Merender halaman ${state.currentPageIdx + 1} (${scaleVal}x HD)...`;
+
+    const startIdx = Math.min(Math.max(0, state.currentPageIdx), state.pages.length - 1);
+    const batchIndices = [];
+    for (let i = startIdx; i < Math.min(state.pages.length, startIdx + perImg); i++) {
+      batchIndices.push(i);
+    }
+
+    els.pngProgressText.textContent = `Merender ${batchIndices.length} halaman (${scaleVal}x HD)...`;
     els.pngProgressPercent.textContent = '50%';
     els.pngProgressBar.style.width = '50%';
 
-    const blob = await renderHighResPngBlob(state.currentPageIdx, scaleVal);
+    const blob = await renderMergedPngBlob(batchIndices, scaleVal, layout);
 
     els.pngProgressPercent.textContent = '100%';
     els.pngProgressBar.style.width = '100%';
 
+    const cleanName = (state.fileName || 'Dokumen').replace(/\.pdf$/i, '');
+    const firstPage = batchIndices[0] + 1;
+    const lastPage = batchIndices[batchIndices.length - 1] + 1;
+    const suffix =
+      batchIndices.length > 1
+        ? `Hal_${firstPage}-${lastPage}_${layout === 'vertical' ? 'Vertikal' : 'Grid'}`
+        : `Halaman_${firstPage}`;
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const cleanName = state.fileName.replace(/\.pdf$/i, '');
     a.href = url;
-    a.download = `${cleanName}_Halaman_${state.currentPageIdx + 1}_HD.png`;
+    a.download = `${cleanName}_${suffix}_HD.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    showToast('Gambar PNG HD berhasil diunduh!', 'success');
+    showToast(t('pngDownloaded'), 'success');
     setTimeout(() => els.pngExportModal.classList.add('hidden'), 450);
   } catch (err) {
     console.error(err);
-    showToast('Gagal merender PNG HD.', 'error');
+    showToast(err?.message || 'Gagal merender PNG HD.', 'error');
   } finally {
     els.exportCurrentPngBtn.disabled = false;
     els.exportAllPngZipBtn.disabled = false;
@@ -1396,6 +1894,8 @@ els.exportCurrentPngBtn.addEventListener('click', async () => {
 els.exportAllPngZipBtn.addEventListener('click', async () => {
   if (!state.pdfDoc || state.pages.length === 0) return;
   const scaleVal = getSelectedPngScale();
+  const perImg = getSelectedPngPagesPerImage();
+  const layout = getSelectedPngMergeLayout();
 
   try {
     els.exportCurrentPngBtn.disabled = true;
@@ -1403,21 +1903,39 @@ els.exportAllPngZipBtn.addEventListener('click', async () => {
     els.pngProgressWrapper.classList.remove('hidden');
 
     const zip = new JSZip();
-    const cleanName = state.fileName.replace(/\.pdf$/i, '');
-    const total = state.pages.length;
+    const cleanName = (state.fileName || 'Dokumen').replace(/\.pdf$/i, '');
+    const totalPages = state.pages.length;
 
-    for (let i = 0; i < total; i++) {
-      const pct = Math.round((i / total) * 100);
-      els.pngProgressText.textContent = `Merender halaman ${i + 1} dari ${total} (${scaleVal}x HD)...`;
+    const batches = [];
+    for (let i = 0; i < totalPages; i += perImg) {
+      const group = [];
+      for (let j = i; j < Math.min(totalPages, i + perImg); j++) {
+        group.push(j);
+      }
+      batches.push(group);
+    }
+
+    for (let b = 0; b < batches.length; b++) {
+      const group = batches[b];
+      const pct = Math.round((b / batches.length) * 100);
+      const firstPage = group[0] + 1;
+      const lastPage = group[group.length - 1] + 1;
+
+      els.pngProgressText.textContent = `Merender grup ${b + 1}/${batches.length} (Hal ${firstPage}-${lastPage}, ${scaleVal}x HD)...`;
       els.pngProgressPercent.textContent = `${pct}%`;
       els.pngProgressBar.style.width = `${pct}%`;
 
-      const blob = await renderHighResPngBlob(i, scaleVal);
-      const pageNumStr = String(i + 1).padStart(3, '0');
-      zip.file(`${cleanName}_Hal_${pageNumStr}.png`, blob);
+      const blob = await renderMergedPngBlob(group, scaleVal, layout);
+      const batchNumStr = String(b + 1).padStart(3, '0');
+      const fileLabel =
+        perImg > 1
+          ? `${cleanName}_Grup_${batchNumStr}_Hal_${firstPage}-${lastPage}_${layout === 'vertical' ? 'Vertikal' : 'Grid'}.png`
+          : `${cleanName}_Hal_${String(firstPage).padStart(3, '0')}.png`;
+
+      zip.file(fileLabel, blob);
     }
 
-    els.pngProgressText.textContent = 'Mengemas file ZIP...';
+    els.pngProgressText.textContent = t('zipPackaging');
     els.pngProgressPercent.textContent = '100%';
     els.pngProgressBar.style.width = '100%';
 
@@ -1425,17 +1943,17 @@ els.exportAllPngZipBtn.addEventListener('click', async () => {
     const url = URL.createObjectURL(zipBlob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${cleanName}_Semua_Halaman_PNG_HD.zip`;
+    a.download = `${cleanName}_PNG_HD_${perImg}Hal_${layout === 'vertical' ? 'Vertikal' : 'Grid'}.zip`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    showToast(`Berhasil mengunduh ${total} halaman PNG HD dalam ZIP!`, 'success');
+    showToast(`Berhasil mengunduh ${batches.length} file PNG HD dalam ZIP!`, 'success');
     setTimeout(() => els.pngExportModal.classList.add('hidden'), 500);
   } catch (err) {
     console.error(err);
-    showToast('Gagal mengemas ZIP PNG HD.', 'error');
+    showToast(err?.message || 'Gagal mengemas ZIP PNG HD.', 'error');
   } finally {
     els.exportCurrentPngBtn.disabled = false;
     els.exportAllPngZipBtn.disabled = false;
@@ -1467,7 +1985,7 @@ els.exportBtn.addEventListener('click', async () => {
   try {
     els.exportBtn.disabled = true;
     els.exportBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>`;
-    showToast('Menyusun dokumen PDF baru...', 'info');
+    showToast(t('pdfSaving'), 'info');
 
     const srcDoc = await PDFLib.PDFDocument.load(state.pdfBytes);
     const outDoc = await PDFLib.PDFDocument.create();
@@ -1568,10 +2086,10 @@ els.exportBtn.addEventListener('click', async () => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    showToast('File PDF berhasil disimpan dan diunduh!', 'success');
+    showToast(t('pdfSaved'), 'success');
   } catch (err) {
     console.error(err);
-    showToast('Terjadi kesalahan saat menyimpan PDF.', 'error');
+    showToast(t('pdfSaveError'), 'error');
   } finally {
     els.exportBtn.disabled = false;
     els.exportBtn.innerHTML = `<i class="fa-solid fa-download"></i><span>Simpan PDF</span>`;
