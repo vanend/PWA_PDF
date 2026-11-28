@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdf-studio-pro-v1';
+const CACHE_NAME = 'pdf-studio-pro-v2';
 
 const APP_SHELL = [
   './',
@@ -6,7 +6,9 @@ const APP_SHELL = [
   './style.css',
   './app.js',
   './manifest.json',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  './icons/icon-192x192.png',
+  './icons/icon-512x512.png'
 ];
 
 const CDN_ASSETS = [
@@ -22,7 +24,9 @@ const CDN_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(APP_SHELL);
+      await Promise.allSettled(
+        APP_SHELL.map((asset) => cache.add(asset).catch(() => {}))
+      );
       await Promise.allSettled(
         CDN_ASSETS.map((url) =>
           fetch(url)
