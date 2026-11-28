@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PDF Studio Pro">
+  <title>PDF Studio Pro - Pembaca, Pengedit & Konverter PDF</title>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- pdf-lib -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <!-- JSZip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans h-screen flex flex-col overflow-hidden">
+
+  <!-- =====================================================================
+       TOMBOL KELUAR FULL SCREEN MENGAMBANG
+       ===================================================================== -->
+  <div id="fullscreen-floating-controls" class="hidden fixed top-4 right-4 z-50 flex items-center gap-2 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 px-3 py-2 rounded-2xl shadow-2xl">
+    <div class="flex items-center gap-1.5 text-xs text-slate-300 border-r border-slate-700 pr-2.5">
+      <button id="fs-prev-btn" class="hover:bg-slate-800 p-1.5 rounded-lg transition" title="Halaman Sebelumnya">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <span class="font-mono font-medium px-1"><span id="fs-page-num">1</span>/<span id="fs-total-pages">1</span></span>
+      <button id="fs-next-btn" class="hover:bg-slate-800 p-1.5 rounded-lg transition" title="Halaman Berikutnya">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+    <button id="exit-fullscreen-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow">
+      <i class="fa-solid fa-compress"></i>
+      <span>Keluar Layar Penuh</span>
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       INDIKATOR ZOOM REAL-TIME MENGAMBANG
+       ===================================================================== -->
+  <div id="zoom-hud" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 backdrop-blur-md border border-indigo-500/40 text-white px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 text-sm font-mono pointer-events-none">
+    <i class="fa-solid fa-magnifying-glass text-indigo-400"></i>
+    <span id="zoom-hud-text">100%</span>
+  </div>
+
+  <!-- =====================================================================
+       HEADER UTAMA & LACI ALAT SLIDE-IN / SLIDE-OUT DARI ATAS
+       ===================================================================== -->
+  <header id="main-header" class="bg-slate-900 border-b border-slate-800 shadow-xl z-30 flex-shrink-0">
+    
+    <!-- BARIS ATAS (SELALU TERLIHAT): Sidebar Toggle, Logo, Install App, PNG HD (Kiri Buka PDF), Buka PDF -->
+    <div id="top-persistent-bar" class="px-3 py-2 flex items-center justify-between gap-2">
+      
+      <!-- Kiri: Toggle Sidebar & Brand -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="toggle-sidebar-btn" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 w-9 h-9 rounded-xl border border-slate-700 flex items-center justify-center transition flex-shrink-0" title="Panel Thumbnail Halaman">
+          <i class="fa-solid fa-table-columns"></i>
+        </button>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-file-pdf text-indigo-400 text-base"></i>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-bold text-sm sm:text-base tracking-tight text-white leading-tight truncate">
+              PDF<span class="text-indigo-400">Studio</span> <span class="text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded-md align-middle">PRO</span>
+            </span>
+            <span id="file-name-display" class="text-[11px] text-slate-400 truncate max-w-[110px] sm:max-w-[190px]">
+              Siap digunakan
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kanan: Tombol Install App (PWA), PNG HD (di sebelah kiri Buka PDF) & Buka PDF -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        
+        <!-- Tombol Install Desktop/Mobile PWA -->
+        <button id="pwa-install-btn" class="hidden bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="Pasang PDF Studio Pro ke Perangkat">
+          <i class="fa-solid fa-desktop text-amber-400"></i>
+          <span class="hidden md:inline">Install App</span>
+        </button>
+
+        <!-- Tombol Convert ke PNG HD -->
+        <button id="open-png-modal-btn" disabled class="bg-sky-600/20 hover:bg-sky-600/30 disabled:opacity-40 disabled:pointer-events-none text-sky-300 border border-sky-500/40 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Konversi PDF ke Gambar PNG Kualitas Tinggi">
+          <i class="fa-solid fa-file-image text-sky-400"></i>
+          <span>PNG HD</span>
+        </button>
+
+        <!-- Tombol Buka PDF -->
+        <label for="file-upload" class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-100 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 border border-slate-700 shadow-sm">
+          <i class="fa-solid fa-folder-open text-indigo-400"></i>
+          <span>Buka PDF</span>
+        </label>
+        <input id="file-upload" type="file" accept="application/pdf" class="hidden">
+
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         LACI ALAT SLIDE-IN / SLIDE-OUT DARI ATAS
+         =================================================================== -->
+    <div id="tool-drawer" class="overflow-hidden border-t border-slate-800/80 bg-slate-900/95">
+      <div id="drawer-inner" class="px-3 pt-2.5 pb-2 space-y-2.5 opacity-50 pointer-events-none transition-opacity">
+        
+        <!-- Baris 1: Alat Anotasi & Undo -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1 overflow-x-auto no-scrollbar w-full sm:w-auto">
+            <button data-tool="select" class="tool-btn active bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0" title="Mode Pilih, Geser Anotasi & Geser Halaman">
+              <i class="fa-solid fa-hand-pointer"></i>
+              <span class="hidden md:inline">Pilih</span>
+            </button>
+            
+            <button data-tool="text" class="tool-btn hover:bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0" title="Tambah Teks">
+              <i class="fa-solid fa-font"></i>
+              <span class="hidden md:inline">Teks</span>
+            </button>
+            
+            <button data-tool="draw" class="tool-btn hover:bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0" title="Pena Gambar Bebas">
+              <i class="fa-solid fa-pen"></i>
+              <span class="hidden md:inline">Pena</span>
+            </button>
+            
+            <button data-tool="highlight" class="tool-btn hover:bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0" title="Stabilo / Sorotan">
+              <i class="fa-solid fa-highlighter"></i>
+              <span class="hidden md:inline">Stabilo</span>
+            </button>
+            
+            <button data-tool="rect" class="tool-btn hover:bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0" title="Kotak / Persegi">
+              <i class="fa-regular fa-square"></i>
+              <span class="hidden md:inline">Kotak</span>
+            </button>
+            
+            <button data-tool="circle" class="tool-btn hover:bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0" title="Lingkaran">
+              <i class="fa-regular fa-circle"></i>
+              <span class="hidden md:inline">Lingkaran</span>
+            </button>
+
+            <label for="image-upload" class="cursor-pointer hover:bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0" title="Sisipkan Gambar / Tanda Tangan">
+              <i class="fa-regular fa-image"></i>
+              <span class="hidden md:inline">Gambar</span>
+            </label>
+            <input id="image-upload" type="file" accept="image/png, image/jpeg" class="hidden">
+
+            <button id="undo-btn" class="hover:bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition border-l border-slate-800 ml-0.5 flex-shrink-0" title="Urungkan (Undo)">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+
+          <!-- Tombol Hapus Item Terpilih -->
+          <button id="delete-annotation-btn" class="hidden bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/40 px-2.5 py-1.5 rounded-xl text-xs items-center gap-1.5 transition flex-shrink-0">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Hapus</span>
+          </button>
+        </div>
+
+        <!-- Baris 2: Simpan PDF, Dropdown Pengaturan PDF & Navigasi/Zoom -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          
+          <!-- Kiri: Simpan PDF & Dropdown Pengaturan PDF -->
+          <div class="flex items-center gap-2">
+            <!-- Tombol Simpan PDF -->
+            <button id="export-btn" disabled class="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white px-3 py-1.5 rounded-xl text-xs font-medium transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-download"></i>
+              <span>Simpan PDF</span>
+            </button>
+
+            <!-- Dropdown Pengaturan PDF -->
+            <div class="relative" id="settings-dropdown-wrapper">
+              <button id="settings-dropdown-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-medium transition flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-indigo-400"></i>
+                <span>Pengaturan PDF</span>
+                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+              </button>
+
+              <!-- Menu Dropdown -->
+              <div id="settings-dropdown-menu" class="hidden dropdown-animate fixed w-72 sm:w-80 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-[9999] p-3.5 text-xs space-y-3">
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Tampilan Layar Penuh</div>
+                  <button id="fullscreen-toggle-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-3 py-2 rounded-xl flex items-center justify-between transition shadow-md">
+                    <span class="flex items-center gap-2">
+                      <i class="fa-solid fa-expand"></i>
+                      <span>Mode Full Screen</span>
+                    </span>
+                    <span class="text-[10px] bg-indigo-700 px-1.5 py-0.5 rounded">Bebas Gangguan</span>
+                  </button>
+                </div>
+
+                <div class="border-t border-slate-800"></div>
+
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Tata Letak Halaman</div>
+                  <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button data-view-mode="single" class="view-mode-btn active bg-slate-800 text-white py-1.5 px-2 rounded-lg font-medium flex items-center justify-center gap-1.5 transition">
+                      <i class="fa-regular fa-file"></i>
+                      <span>Satu Halaman</span>
+                    </button>
+                    <button data-view-mode="continuous" class="view-mode-btn text-slate-400 hover:text-slate-200 py-1.5 px-2 rounded-lg font-medium flex items-center justify-center gap-1.5 transition">
+                      <i class="fa-solid fa-scroll"></i>
+                      <span>Gulir Semua</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ketajaman Layar</span>
+                    <span id="render-quality-badge" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-mono">Tinggi (2x)</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button data-dpi="1.5" class="dpi-btn text-slate-400 hover:text-white py-1 rounded-lg font-medium transition">Standar 1.5x</button>
+                    <button data-dpi="2" class="dpi-btn active bg-slate-800 text-white py-1 rounded-lg font-medium transition">Tinggi 2x</button>
+                    <button data-dpi="3" class="dpi-btn text-slate-400 hover:text-white py-1 rounded-lg font-medium transition">Ultra 3x</button>
+                  </div>
+                </div>
+
+                <div class="border-t border-slate-800"></div>
+
+                <div class="space-y-1">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Kelola Halaman</div>
+                  <button id="dd-rotate-cw-btn" class="w-full hover:bg-slate-800 text-slate-200 px-2.5 py-1.5 rounded-lg flex items-center justify-between transition">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-rotate-right text-indigo-400 w-4"></i>Putar 90° Kanan</span>
+                    <span class="text-slate-500">CW</span>
+                  </button>
+                  <button id="dd-rotate-ccw-btn" class="w-full hover:bg-slate-800 text-slate-200 px-2.5 py-1.5 rounded-lg flex items-center justify-between transition">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-rotate-left text-indigo-400 w-4"></i>Putar 90° Kiri</span>
+                    <span class="text-slate-500">CCW</span>
+                  </button>
+                  <button id="dd-delete-page-btn" class="w-full hover:bg-red-950/60 text-red-400 px-2.5 py-1.5 rounded-lg flex items-center justify-between transition">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-trash-can w-4"></i>Hapus Halaman Ini</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Navigasi Halaman & Zoom -->
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-xl border border-slate-800 text-xs">
+              <button id="prev-page-btn" class="hover:bg-slate-800 disabled:opacity-40 text-slate-200 px-2 py-1 rounded-lg transition" title="Sebelumnya">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <span class="px-1.5 text-slate-300 font-medium">
+                Hal <span id="current-page-num">0</span> / <span id="total-pages-num">0</span>
+              </span>
+              <button id="next-page-btn" class="hover:bg-slate-800 disabled:opacity-40 text-slate-200 px-2 py-1 rounded-lg transition" title="Berikutnya">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-xl border border-slate-800 text-xs">
+              <button id="zoom-out-btn" class="hover:bg-slate-800 text-slate-200 px-2 py-1 rounded-lg transition" title="Perkecil">
+                <i class="fa-solid fa-magnifying-glass-minus"></i>
+              </button>
+              <button id="zoom-reset-btn" class="hover:bg-slate-800 text-slate-200 px-1.5 py-1 rounded-lg font-mono transition" title="Reset 100%">
+                <span id="zoom-level-text">100%</span>
+              </button>
+              <button id="zoom-in-btn" class="hover:bg-slate-800 text-slate-200 px-2 py-1 rounded-lg transition" title="Perbesar">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 3: Pilihan Warna & Ketebalan Kuas/Font -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">Warna:</span>
+            <div class="flex items-center gap-1.5" id="color-presets">
+              <button data-color="#ef4444" class="color-btn w-4 h-4 rounded-full bg-red-500 ring-2 ring-white transition" title="Merah"></button>
+              <button data-color="#3b82f6" class="color-btn w-4 h-4 rounded-full bg-blue-500 hover:scale-110 transition" title="Biru"></button>
+              <button data-color="#10b981" class="color-btn w-4 h-4 rounded-full bg-emerald-500 hover:scale-110 transition" title="Hijau"></button>
+              <button data-color="#facc15" class="color-btn w-4 h-4 rounded-full bg-yellow-400 hover:scale-110 transition" title="Kuning"></button>
+              <button data-color="#000000" class="color-btn w-4 h-4 rounded-full bg-black border border-slate-500 hover:scale-110 transition" title="Hitam"></button>
+              <input type="color" id="custom-color-picker" value="#ef4444" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0" title="Warna Kustom">
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="size-slider" id="size-label" class="text-slate-400">Ketebalan:</label>
+            <input type="range" id="size-slider" min="1" max="20" value="4" class="w-20 sm:w-24 accent-indigo-500 cursor-pointer">
+            <span id="size-value" class="text-slate-200 font-mono w-7">4px</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         GAGANG GESER (DRAG HANDLE) UNTUK SLIDE IN / SLIDE OUT LACI ALAT
+         =================================================================== -->
+    <div id="drawer-handle-bar" class="bg-slate-900/90 hover:bg-slate-800/90 border-t border-slate-800/70 py-1.5 px-4 flex items-center justify-center gap-2 cursor-pointer select-none touch-none transition" title="Geser atau ketuk untuk membuka/menutup panel alat">
+      <div class="w-10 h-1 rounded-full bg-slate-600"></div>
+      <span id="drawer-handle-label" class="text-[10px] font-medium text-slate-400 tracking-wide">
+        Geser ke atas untuk tutup alat
+      </span>
+      <i id="drawer-handle-icon" class="fa-solid fa-chevron-up text-[10px] text-slate-400 transition-transform duration-200"></i>
+    </div>
+
+  </header>
+
+  <!-- =====================================================================
+       KONTAINER UTAMA: SIDEBAR THUMBNAIL + AREA KANVAS PDF
+       ===================================================================== -->
+  <div class="flex-1 flex overflow-hidden relative">
+    
+    <!-- Panel Kiri: Thumbnail Halaman -->
+    <aside id="thumbnail-sidebar" class="hidden w-40 sm:w-48 bg-slate-900 border-r border-slate-800 flex-col flex-shrink-0 z-20">
+      <div class="px-3 py-2 border-b border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-400">
+        <span>HALAMAN</span>
+        <span id="sidebar-page-count" class="bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">0</span>
+      </div>
+      <div id="thumbnail-list" class="flex-1 overflow-y-auto p-2.5 space-y-2.5"></div>
+    </aside>
+
+    <!-- Area Kerja Utama (Workspace) -->
+    <main id="workspace" class="flex-1 bg-slate-950 overflow-auto relative flex flex-col items-center p-3 sm:p-6 no-select">
+      
+      <!-- Layar Awal (Dropzone) -->
+      <div id="empty-state" class="m-auto max-w-md w-full bg-slate-900 border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl p-7 text-center transition-all cursor-pointer shadow-2xl">
+        <div class="w-16 h-16 bg-indigo-500/15 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl border border-indigo-500/30">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+        </div>
+        <h2 class="text-lg sm:text-xl font-semibold text-white mb-2">Unggah Dokumen PDF</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mb-6 leading-relaxed">
+          Seret dan lepas file PDF ke area ini, atau ketuk tombol di bawah untuk mulai membaca, mengedit, menyimpan PDF, atau mengonversi ke PNG HD.
+        </p>
+        <button onclick="document.getElementById('file-upload').click()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/25">
+          Pilih File PDF
+        </button>
+        <p class="text-[11px] text-slate-500 mt-4">
+          Gunakan cubitan 2 jari di layar untuk zoom, atau geser panel alat di atas.
+        </p>
+      </div>
+
+      <!-- Kontainer Halaman PDF -->
+      <div id="pages-container" class="hidden flex flex-col items-center gap-5 origin-top-left"></div>
+
+      <!-- Input Teks Melayang -->
+      <div id="floating-text-box" class="hidden fixed z-40 flex flex-col gap-1.5 bg-slate-900 p-2.5 rounded-xl shadow-2xl border border-indigo-500">
+        <input type="text" id="floating-text-input" placeholder="Ketik teks lalu tekan Enter..." class="bg-slate-950 text-white text-sm px-3 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-indigo-500 min-w-[220px]">
+        <div class="flex justify-end gap-1.5">
+          <button id="cancel-text-btn" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg">Batal</button>
+          <button id="confirm-text-btn" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-medium">Tambah Teks</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODAL EKSPOR PDF KE PNG KUALITAS TINGGI (ULTRA-SHARP)
+       ===================================================================== -->
+  <div id="png-export-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5 text-sky-400">
+          <i class="fa-solid fa-file-image text-xl"></i>
+          <h3 class="text-lg font-semibold text-white">Export PDF ke PNG HD</h3>
+        </div>
+        <button id="close-png-modal-btn" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Dokumen dirender ulang langsung dari vektor PDF asli pada resolusi tinggi beserta seluruh coretan dan teks anotasi agar tajam sempurna tanpa pecah.
+      </p>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Pilih Resolusi Ketajaman:</label>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <label class="cursor-pointer">
+            <input type="radio" name="png-scale" value="2" class="peer hidden">
+            <div class="peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-400 bg-slate-950 border border-slate-800 text-slate-300 rounded-xl p-2.5 text-center transition">
+              <div class="font-bold">HD (2x)</div>
+              <div class="text-[10px] opacity-80">~150 DPI</div>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="png-scale" value="3" checked class="peer hidden">
+            <div class="peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-400 bg-slate-950 border border-slate-800 text-slate-300 rounded-xl p-2.5 text-center transition">
+              <div class="font-bold">Ultra HD (3x)</div>
+              <div class="text-[10px] opacity-80">~220 DPI</div>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="png-scale" value="4" class="peer hidden">
+            <div class="peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-400 bg-slate-950 border border-slate-800 text-slate-300 rounded-xl p-2.5 text-center transition">
+              <div class="font-bold">Super 4K (4x)</div>
+              <div class="text-[10px] opacity-80">~300 DPI</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div id="png-progress-wrapper" class="hidden space-y-1.5 bg-slate-950 p-3 rounded-xl border border-slate-800">
+        <div class="flex justify-between text-xs text-slate-300">
+          <span id="png-progress-text">Merender halaman...</span>
+          <span id="png-progress-percent" class="font-mono text-sky-400">0%</span>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="png-progress-bar" class="bg-sky-500 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+        <button id="export-current-png-btn" class="bg-sky-600 hover:bg-sky-500 text-white font-medium py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-sky-600/20">
+          <i class="fa-solid fa-image"></i>
+          <span>Halaman Saat Ini (.PNG)</span>
+        </button>
+        <button id="export-all-png-zip-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-indigo-600/20">
+          <i class="fa-solid fa-file-zipper"></i>
+          <span>Semua Halaman (.ZIP)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL PANDUAN INSTALL PWA (Jika dibuka lewat file:// lokal)
+       ===================================================================== -->
+  <div id="pwa-help-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5 text-amber-400">
+          <i class="fa-solid fa-desktop text-xl"></i>
+          <h3 class="text-lg font-semibold text-white">Pasang Aplikasi (PWA)</h3>
+        </div>
+        <button id="close-pwa-modal-btn" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="text-xs text-slate-300 space-y-3 leading-relaxed">
+        <p>
+          Anda saat ini membuka file ini langsung dari penyimpanan lokal (<code class="bg-slate-800 text-amber-300 px-1.5 py-0.5 rounded">file://</code>). Demi keamanan, browser seperti Chrome & Edge hanya memunculkan tombol <strong>Install App</strong> apabila aplikasi diakses melalui alamat web (<code class="bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">https://</code> atau <code class="bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">http://localhost</code>).
+        </p>
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+          <div class="font-semibold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-rocket text-indigo-400"></i>
+            <span>Cara Memasang sebagai Aplikasi:</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-400">
+            <li>Unggah file proyek ini ke <strong class="text-slate-200">GitHub Pages, Vercel, Netlify, atau Cloudflare Pages</strong>, atau jalankan server lokal (<code class="text-slate-300">npx serve</code>).</li>
+            <li>Buka tautannya di Google Chrome, Microsoft Edge, atau Safari (iOS/iPadOS).</li>
+            <li>Klik tombol <strong class="text-amber-300">Install App</strong> di pojok kanan atas aplikasi (atau menu <em>Add to Home Screen</em> di HP/tablet).</li>
+            <li>Aplikasi akan terpasang dengan ikon sendiri dan tetap berjalan penuh secara <strong>Offline</strong>!</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="ok-pwa-modal-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-medium transition">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI KUSTOM
+       ===================================================================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-amber-400 mb-3">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        <h3 id="modal-title" class="text-lg font-semibold text-white">Konfirmasi</h3>
+      </div>
+      <p id="modal-message" class="text-sm text-slate-300 mb-6">Apakah Anda yakin ingin melanjutkan?</p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition">Batal</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-medium bg-red-600 hover:bg-red-500 text-white transition">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       NOTIFIKASI TOAST
+       ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Logika Utama & Pendaftaran Service Worker -->
+  <script src="./app.js"></script>
+</body>
+</html>

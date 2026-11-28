@@ -1,0 +1,19 @@
+{
+  "name": "PDF Studio Pro - Pembaca & Pengedit PDF",
+  "short_name": "PDF Studio",
+  "description": "Aplikasi pembaca, pengedit anotasi PDF, dan konverter PNG HD offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0f172a",
+  "background_color": "#020617",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
